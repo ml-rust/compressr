@@ -4,9 +4,17 @@ All notable changes to compressr are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- PyTorch input reads F16, BF16, I16, I8, U8 and Bool tensors.
+
 ### Changed
 
 - `boostr` 0.16 is required.
+
+### Fixed
+
+- F64 tensors can be quantized, and `I8` and `I16` SafeTensors tensors are copied instead of refused.
 
 ## [0.2.1] - 2026-11-06
 

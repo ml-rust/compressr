@@ -278,40 +278,29 @@ fn load_key(
 ///
 /// Every element type boostr's `.pt` reader decodes is covered.
 fn tensor_bytes(tensor: &Tensor<CpuRuntime>, name: &str) -> Result<Vec<u8>> {
-    let le_f32 = |t: &Tensor<CpuRuntime>| -> Vec<u8> {
-        t.to_vec::<f32>()
-            .iter()
-            .flat_map(|v| v.to_le_bytes())
-            .collect()
-    };
-    let le_f64 = |t: &Tensor<CpuRuntime>| -> Vec<u8> {
-        t.to_vec::<f64>()
-            .iter()
-            .flat_map(|v| v.to_le_bytes())
-            .collect()
-    };
-    let le_i32 = |t: &Tensor<CpuRuntime>| -> Vec<u8> {
-        t.to_vec::<i32>()
-            .iter()
-            .flat_map(|v| v.to_le_bytes())
-            .collect()
-    };
-    let le_i64 = |t: &Tensor<CpuRuntime>| -> Vec<u8> {
-        t.to_vec::<i64>()
-            .iter()
-            .flat_map(|v| v.to_le_bytes())
-            .collect()
-    };
-    match tensor.dtype() {
-        DType::F32 => Ok(le_f32(tensor)),
-        DType::F64 => Ok(le_f64(tensor)),
-        DType::I32 => Ok(le_i32(tensor)),
-        DType::I64 => Ok(le_i64(tensor)),
-        other => Err(anyhow!(
-            "PyTorch tensor '{}' is {:?}, which boostr's .pt reader does not decode. Its \
-             reader covers F32, F64, I32 and I64.",
-            name,
-            other
-        )),
+    macro_rules! le {
+        ($t:ty) => {
+            tensor
+                .to_vec::<$t>()
+                .into_iter()
+                .flat_map(<$t>::to_le_bytes)
+                .collect()
+        };
     }
+    Ok(match tensor.dtype() {
+        DType::F64 => le!(f64),
+        DType::F32 => le!(f32),
+        DType::F16 => le!(half::f16),
+        DType::BF16 => le!(half::bf16),
+        DType::I64 => le!(i64),
+        DType::I32 => le!(i32),
+        DType::I16 => le!(i16),
+        DType::I8 => le!(i8),
+        DType::U8 | DType::Bool => tensor.to_vec::<u8>(),
+        other => {
+            return Err(anyhow!(
+                "PyTorch tensor '{name}' is {other:?}, which compressr does not copy."
+            ))
+        }
+    })
 }

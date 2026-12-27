@@ -9,8 +9,8 @@
 //! - GGUF in, for re-conversion
 //! - TCF in, read back through boostr's reader: every payload is verified
 //!   against its digests and proof vector, then decoded to f32
-//! - PyTorch in, one `.pt` / `.pth` / `.bin` state dict, F32, F64, I32 and
-//!   I64 tensors. A sharded PyTorch checkpoint is refused
+//! - PyTorch in, one `.pt` / `.pth` / `.bin` state dict, float,
+//!   integer and bool tensors. A sharded PyTorch checkpoint is refused
 //! - An explicit [`ConversionConfig::input_format`] skips auto-detection, and
 //!   the input's content is checked against it
 //! - SafeTensors out, sharded at a byte limit with a matching index

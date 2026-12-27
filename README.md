@@ -41,7 +41,7 @@ compressr is a Rust CLI and library. It converts LLM checkpoints between formats
 - Hardware: CPU only. There is no GPU path.
 - Built on: [boostr](https://github.com/ml-rust/boostr) holds the kernels and block layouts. compressr handles file I/O, planning, and the command line.
 - Used for: models that [blazr](https://github.com/ml-rust/blazr) serves.
-- Not supported yet: GPTQ, AWQ, EXL2, NF4, FP8, ONNX input, sharded PyTorch input, and PyTorch F16 and BF16 tensors. See [Status](#status).
+- Not supported yet: GPTQ, AWQ, EXL2, NF4, FP8, ONNX input, and sharded PyTorch input. See [Status](#status).
 
 ## Status
 
@@ -52,7 +52,7 @@ Implemented:
 | SafeTensors input  | Single file, or sharded via `model.safetensors.index.json` |
 | GGUF input         | Read back for re-conversion                                |
 | TCF input          | Read back, verified and decoded, through boostr's reader. Used for `info` and for conversion to another format |
-| PyTorch input      | One `.pt`, `.pth`, or `.bin` state dict with F32, F64, I32, or I64 tensors, as a file or as `pytorch_model.bin` in a directory. Sharded PyTorch and ONNX input are refused |
+| PyTorch input      | One `.pt`, `.pth`, or `.bin` state dict with float, integer, or bool tensors, as a file or as `pytorch_model.bin` in a directory. Sharded PyTorch and ONNX input are refused |
 | Explicit input format | `ConversionConfig::input_format` skips auto-detection. compressr checks the input's content against it and errors on a mismatch |
 | VoxCPM2 companion  | A safetensors directory with architecture `voxcpm2` folds its audio VAE into the output under `vae.`. Float tensors are stored as F32 |
 | SafeTensors output | Sharded at `--max-shard-size`, with a matching index       |
@@ -78,7 +78,6 @@ Roadmap. Each capability below has an enum variant. compressr refuses each one b
 | EXL2                | The whole format driver                                                 |
 | ONNX input          | The `.onnx` reader                                                      |
 | Sharded PyTorch     | A `pytorch_model.bin.index.json` walk. One `.bin` per model today       |
-| PyTorch F16, BF16   | boostr's `.pt` reader decodes F32, F64, I32, and I64 only               |
 | Python API          | The PyO3 module exports `__version__` only                              |
 | Triple-buffered I/O | A prefetch, compute, and write pipeline. Reads and writes are serial    |
 | Parallel shard I/O  | Reads and writes are sequential                                         |

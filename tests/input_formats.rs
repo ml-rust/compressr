@@ -364,6 +364,78 @@ fn a_plain_pytorch_state_dict_keeps_its_keys() {
     assert_eq!(info.tensor_count, 2);
 }
 
+/// The plain fixture with its two storages retyped, `encode` writing one value.
+fn retyped_state_dict(storage: &str, encode: impl Fn(f32) -> Vec<u8>) -> Vec<u8> {
+    use std::io::{Cursor, Read, Write};
+    let source = std::fs::File::open(fixtures().join("plain_state_dict.pt")).expect("opens");
+    let mut source = zip::ZipArchive::new(source).expect("a ZIP container");
+    let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let stored =
+        zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    for index in 0..source.len() {
+        let mut entry = source.by_index(index).expect("an entry");
+        let name = entry.name().expect("a name").to_string();
+        let mut bytes = Vec::new();
+        entry.read_to_end(&mut bytes).expect("reads the entry");
+        if name.ends_with("data.pkl") {
+            let from = b"FloatStorage";
+            let at = bytes.windows(from.len()).position(|w| w == from);
+            let at = at.expect("the fixture stores floats");
+            bytes.splice(at..at + from.len(), storage.bytes());
+        } else if name.contains("/data/") {
+            let values = bytes.as_chunks::<4>().0.iter();
+            bytes = values
+                .flat_map(|b| encode(f32::from_le_bytes(*b)))
+                .collect();
+        }
+        out.start_file(name, stored).expect("starts an entry");
+        out.write_all(&bytes).expect("writes the entry");
+    }
+    out.finish().expect("finishes").into_inner()
+}
+
+/// Half-precision and small integer storages keep their type and their values.
+#[test]
+fn pytorch_storages_of_every_type_are_copied() {
+    use half::{bf16, f16};
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let path = dir.path().join("model.pt");
+    let bytes_of = |path: &std::path::Path, dtype| {
+        let mut model = ModelLoader::new(path).load().expect("loads");
+        assert_eq!(model.tensor_info("a.weight").expect("listed").dtype, dtype);
+        model.read_tensor_bytes("a.weight").expect("reads")
+    };
+    let plain = fixtures().join("plain_state_dict.pt");
+    let values: Vec<f32> = bytes_of(&plain, UnifiedDType::F32)
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|b| f32::from_le_bytes(*b))
+        .collect();
+    assert_eq!(values.len(), 6);
+
+    type Encode = fn(f32) -> Vec<u8>;
+    let cases: [(&str, UnifiedDType, Encode); 6] = [
+        ("HalfStorage", UnifiedDType::F16, |v| {
+            f16::from_f32(v).to_le_bytes().to_vec()
+        }),
+        ("BFloat16Storage", UnifiedDType::BF16, |v| {
+            bf16::from_f32(v).to_le_bytes().to_vec()
+        }),
+        ("ShortStorage", UnifiedDType::I16, |v| {
+            (v as i16).to_le_bytes().to_vec()
+        }),
+        ("CharStorage", UnifiedDType::I8, |v| vec![v as i8 as u8]),
+        ("ByteStorage", UnifiedDType::U8, |v| vec![v as u8]),
+        ("BoolStorage", UnifiedDType::Bool, |v| vec![(v > 0.0) as u8]),
+    ];
+    for (storage, dtype, encode) in cases {
+        std::fs::write(&path, retyped_state_dict(storage, encode)).expect("writes");
+        let expected: Vec<u8> = values.iter().copied().flat_map(encode).collect();
+        assert_eq!(bytes_of(&path, dtype), expected, "{storage}");
+    }
+}
+
 /// A `torch.save` archive is a ZIP container, so it is recognized whatever it
 /// is called. `.bin`, `.pt` and `.pth` are conventions, and a checkpoint
 /// downloaded under another name still has to load.

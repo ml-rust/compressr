@@ -268,6 +268,16 @@ impl Quantizer {
                     })
                     .collect())
             }
+            UnifiedDType::F64 => {
+                let (values, rest) = data.as_chunks::<8>();
+                if !rest.is_empty() {
+                    anyhow::bail!("F64 data length must be multiple of 8");
+                }
+                Ok(values
+                    .iter()
+                    .map(|b| f64::from_le_bytes(*b) as f32)
+                    .collect())
+            }
             _ => anyhow::bail!("Unsupported dtype for quantization: {:?}", dtype),
         }
     }

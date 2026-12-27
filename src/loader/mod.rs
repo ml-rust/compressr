@@ -957,6 +957,8 @@ impl UnifiedDType {
             DType::F64 => Self::F64,
             DType::I32 => Self::I32,
             DType::I64 => Self::I64,
+            DType::I8 => Self::I8,
+            DType::I16 => Self::I16,
             DType::U8 => Self::U8,
             DType::U32 => Self::U32,
             DType::Bool => Self::Bool,

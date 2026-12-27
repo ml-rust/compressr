@@ -22,7 +22,7 @@ This section is the SINGLE source of truth on what works. Everything below assum
 | SafeTensors input  | Single file, or sharded via `model.safetensors.index.json` |
 | GGUF input         | Read back for re-conversion                                |
 | TCF input          | Read back through boostr's reader: directory, and payloads verified and decoded |
-| PyTorch input      | One `.pt` / `.pth` / `.bin` state dict, as a file or as `pytorch_model.bin` in a directory, F32, F64, I32 and I64 tensors. Sharded PyTorch and ONNX input are refused (roadmap) |
+| PyTorch input      | One `.pt` / `.pth` / `.bin` state dict, as a file or as `pytorch_model.bin` in a directory, F64, F32, F16, BF16, I64, I32, I16, I8, U8 and Bool tensors. Sharded PyTorch and ONNX input are refused (roadmap) |
 | Explicit input format | `ConversionConfig::input_format` skips auto-detection. `load` checks the input's content against it and errors on a mismatch, before any output file is created |
 | VoxCPM2 companion  | A safetensors directory whose architecture is `voxcpm2` (by `config.json` or `--arch`) folds `audiovae.safetensors`, else `audiovae.pth`, into the same GGUF or TCF: every tensor under `vae.` (`vae.decoder.*`, `vae.encoder.*`), weight-norm pairs folded, float tensors stored F32 whatever the quantization or dtype cast, the I32 boundaries vector copied through. GGUF also carries `config.json` verbatim as the `voxcpm2.config_json` string key and `tokenizer.json` verbatim as the `tokenizer.huggingface.json` string key, each only when the file exists. boostr loads the VAE, config and tokenizer from that one file and needs nothing beside it. No other architecture gains a companion |
 | SafeTensors output | Sharded at `--max-shard-size`, with a matching index       |
@@ -49,7 +49,6 @@ This section is the SINGLE source of truth on what works. Everything below assum
 | EXL2                | The whole format driver                                                 |
 | ONNX input          | The `.onnx` reader                                                      |
 | Sharded PyTorch     | A `pytorch_model.bin.index.json` walk; one `.bin` per model today       |
-| PyTorch F16, BF16   | boostr's `.pt` reader decodes F32, F64, I32 and I64 only                |
 | Python API          | The PyO3 module exports `__version__` only                              |
 | Triple-buffered I/O | A prefetch/compute/write pipeline; reads and writes are serial today    |
 | Parallel shard I/O  | Reads and writes are sequential                                         |
