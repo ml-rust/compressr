@@ -4,6 +4,10 @@ All notable changes to compressr are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- `boostr` 0.16 is required.
+
 ## [0.2.1] - 2026-11-06
 
 ### Changed
