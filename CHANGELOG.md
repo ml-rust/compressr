@@ -2,19 +2,20 @@
 
 All notable changes to compressr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-27
+
+### Breaking
+
+- Requires boostr 0.16.1 or newer because boostr types are re-exported in the public API.
 
 ### Added
 
-- PyTorch input reads F16, BF16, I16, I8, U8 and Bool tensors.
-
-### Changed
-
-- `boostr` 0.16 is required.
+- PyTorch input now reads 16-bit floating-point, brain floating-point, signed and unsigned 8-bit and 16-bit integer, and boolean tensors.
 
 ### Fixed
 
-- F64 tensors can be quantized, and `I8` and `I16` SafeTensors tensors are copied instead of refused.
+- 64-bit floating-point tensors can now be quantized.
+- Signed 8-bit and 16-bit integer SafeTensors tensors are now copied instead of refused.
 
 ## [0.2.1] - 2026-11-06
 
