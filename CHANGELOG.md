@@ -2,6 +2,12 @@
 
 All notable changes to compressr are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-28
+
+### Breaking
+
+- Requires boostr 0.17 and numr 3.0 because boostr types are re-exported in the public API.
+
 ## [0.3.0] - 2026-12-27
 
 ### Breaking
