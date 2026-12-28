@@ -7,6 +7,12 @@ All notable changes to compressr are documented here. The format follows [Keep a
 ### Breaking
 
 - Requires boostr 0.17 and numr 3.0 because boostr types are re-exported in the public API.
+- Requires Rust 1.95 or newer.
+- The input format, output format, and unified data type enums are now non-exhaustive, so match arms in external callers need a wildcard branch.
+
+### Added
+
+- SafeTensors conversion now supports unsigned 16-bit and 64-bit integer tensors to match boostr 0.17.
 
 ## [0.3.0] - 2026-12-27
 

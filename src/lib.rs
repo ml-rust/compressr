@@ -150,6 +150,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Supported input formats
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum InputFormat {
     /// Hugging Face Safetensors (native, single file or sharded with an index)
     Safetensors,
@@ -165,6 +166,7 @@ pub enum InputFormat {
 
 /// Supported output formats
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum OutputFormat {
     /// llama.cpp GGUF format
     Gguf,

@@ -58,6 +58,8 @@ pub enum SafeTensorsDType {
     I16,
     /// 8-bit signed integer
     I8,
+    /// 64-bit unsigned integer
+    U64,
     /// 32-bit unsigned integer
     U32,
     /// 16-bit unsigned integer
@@ -80,6 +82,7 @@ impl SafeTensorsDType {
             Self::I32 => "I32",
             Self::I16 => "I16",
             Self::I8 => "I8",
+            Self::U64 => "U64",
             Self::U32 => "U32",
             Self::U16 => "U16",
             Self::U8 => "U8",
@@ -90,7 +93,7 @@ impl SafeTensorsDType {
     /// Get bytes per element
     pub fn element_size(&self) -> usize {
         match self {
-            Self::F64 | Self::I64 => 8,
+            Self::F64 | Self::I64 | Self::U64 => 8,
             Self::F32 | Self::I32 | Self::U32 => 4,
             Self::F16 | Self::BF16 | Self::I16 | Self::U16 => 2,
             Self::I8 | Self::U8 | Self::Bool => 1,
@@ -117,6 +120,7 @@ impl SafeTensorsDType {
             "I32" | "INT32" => Some(Self::I32),
             "I16" | "INT16" => Some(Self::I16),
             "I8" | "INT8" => Some(Self::I8),
+            "U64" | "UINT64" => Some(Self::U64),
             "U32" | "UINT32" => Some(Self::U32),
             "U16" | "UINT16" => Some(Self::U16),
             "U8" | "UINT8" => Some(Self::U8),

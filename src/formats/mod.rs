@@ -432,7 +432,9 @@ fn safetensors_dtype_for(dtype: UnifiedDType, name: &str) -> Result<SafeTensorsD
         UnifiedDType::I32 => Ok(SafeTensorsDType::I32),
         UnifiedDType::I64 => Ok(SafeTensorsDType::I64),
         UnifiedDType::U8 => Ok(SafeTensorsDType::U8),
+        UnifiedDType::U16 => Ok(SafeTensorsDType::U16),
         UnifiedDType::U32 => Ok(SafeTensorsDType::U32),
+        UnifiedDType::U64 => Ok(SafeTensorsDType::U64),
         UnifiedDType::Bool => Ok(SafeTensorsDType::Bool),
         other => anyhow::bail!(
             "Tensor '{}' has dtype {} which SafeTensors cannot store unquantized",

@@ -2,6 +2,7 @@
 name = "compressr"
 version = "0.4.0"
 edition = "2021"
+rust-version = "1.95"
 authors = ["Farhan Syah"]
 description = "GGUF quantization and LLM model conversion in Rust: converts SafeTensors, GGUF, TCF and PyTorch checkpoints, with no Python"
 license = "Apache-2.0"

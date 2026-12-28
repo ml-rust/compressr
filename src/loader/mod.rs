@@ -901,6 +901,7 @@ impl UnifiedTensorInfo {
 
 /// Unified data type enum
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum UnifiedDType {
     F32,
     F16,
@@ -911,7 +912,9 @@ pub enum UnifiedDType {
     I32,
     I64,
     U8,
+    U16,
     U32,
+    U64,
     Bool,
     // Quantized types
     Q4_0,
@@ -960,7 +963,9 @@ impl UnifiedDType {
             DType::I8 => Self::I8,
             DType::I16 => Self::I16,
             DType::U8 => Self::U8,
+            DType::U16 => Self::U16,
             DType::U32 => Self::U32,
+            DType::U64 => Self::U64,
             DType::Bool => Self::Bool,
             _ => Self::Unknown,
         }
@@ -1051,9 +1056,9 @@ impl UnifiedDType {
     /// Quantized types have no per-element size: they store whole blocks.
     pub fn element_size(&self) -> Option<usize> {
         match self {
-            Self::F64 | Self::I64 => Some(8),
+            Self::F64 | Self::I64 | Self::U64 => Some(8),
             Self::F32 | Self::I32 | Self::U32 => Some(4),
-            Self::F16 | Self::BF16 | Self::I16 => Some(2),
+            Self::F16 | Self::BF16 | Self::I16 | Self::U16 => Some(2),
             Self::I8 | Self::U8 | Self::Bool => Some(1),
             _ => None,
         }
@@ -1066,7 +1071,7 @@ impl UnifiedDType {
             Self::F32 => 32.0,
             Self::F16 | Self::BF16 => 16.0,
             Self::I32 | Self::U32 => 32.0,
-            Self::I16 => 16.0,
+            Self::I16 | Self::U16 => 16.0,
             Self::I8 | Self::U8 => 8.0,
             Self::Bool => 1.0,
             Self::Q8_0 | Self::Q8_1 | Self::Q8K => 8.5, // 8 bits + scale overhead
@@ -1084,7 +1089,7 @@ impl UnifiedDType {
             Self::Q2_0 => 2.25,
             Self::PQ2_0 => 2.125,
             Self::PTQ1_0 => 1.75,
-            Self::I64 => 64.0,
+            Self::I64 | Self::U64 => 64.0,
             Self::Unknown => 32.0, // Assume F32
         }
     }
@@ -1102,7 +1107,9 @@ impl std::fmt::Display for UnifiedDType {
             Self::I32 => write!(f, "I32"),
             Self::I64 => write!(f, "I64"),
             Self::U8 => write!(f, "U8"),
+            Self::U16 => write!(f, "U16"),
             Self::U32 => write!(f, "U32"),
+            Self::U64 => write!(f, "U64"),
             Self::Bool => write!(f, "Bool"),
             Self::Q4_0 => write!(f, "Q4_0"),
             Self::Q4_1 => write!(f, "Q4_1"),
@@ -1295,7 +1302,9 @@ mod tests {
         assert!(!UnifiedDType::I32.is_float());
         assert!(!UnifiedDType::I64.is_float());
         assert!(!UnifiedDType::U8.is_float());
+        assert!(!UnifiedDType::U16.is_float());
         assert!(!UnifiedDType::U32.is_float());
+        assert!(!UnifiedDType::U64.is_float());
         assert!(!UnifiedDType::Bool.is_float());
         assert!(!UnifiedDType::Q4K.is_float());
         assert!(!UnifiedDType::Unknown.is_float());
@@ -1308,6 +1317,8 @@ mod tests {
         assert_eq!(UnifiedDType::F16.element_size(), Some(2));
         assert_eq!(UnifiedDType::F64.element_size(), Some(8));
         assert_eq!(UnifiedDType::I64.element_size(), Some(8));
+        assert_eq!(UnifiedDType::U64.element_size(), Some(8));
+        assert_eq!(UnifiedDType::U16.element_size(), Some(2));
         assert_eq!(UnifiedDType::Bool.element_size(), Some(1));
         assert_eq!(UnifiedDType::Q4K.element_size(), None);
         assert_eq!(UnifiedDType::Unknown.element_size(), None);
